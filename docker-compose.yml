@@ -1,0 +1,32 @@
+services:
+  redis:                      # the message broker + result store
+    image: redis:7-alpine
+
+  api:                        # stateless: accepts uploads, enqueues jobs
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    volumes: ["data:/data"]
+    depends_on: [redis]
+
+  worker:                     # scale me: docker compose up --scale worker=5
+    build: .
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=1
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      SIMULATED_DELAY: "1"    # seconds; fakes heavy work so scaling is visible
+    volumes: ["data:/data"]
+    depends_on: [redis]
+
+  flower:                     # monitoring dashboard on :5555
+    build: .
+    command: celery -A app.celery_app flower --port=5555
+    ports: ["5555:5555"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [redis]
+
+volumes:
+  data:                       # shared storage (stand-in for S3/MinIO)
