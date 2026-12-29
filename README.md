@@ -39,6 +39,22 @@ curl -o result.png http://localhost:8000/jobs/JOB_ID/result
 
 Operations: `grayscale` (default), `thumbnail` (fits within 128x128), `resize` (half size), `blur`. Maximum upload size is 10 MB.
 
+## More commands
+
+Change the number of workers while the app is running (use a second terminal):
+
+```bash
+docker compose up -d --scale worker=5
+```
+
+To try other operations (`blur`, `resize`, `grayscale`, `thumbnail`), use the API docs at http://localhost:8000/docs.
+
+Stop everything:
+
+```bash
+docker compose down
+```
+
 ## Load test
 
 ```bash
